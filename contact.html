@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact - Almgadmi Supplements</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+<header>
+<nav class="navbar">
+<div class="logo">
+<img src="img/logo.jpg" alt="Logo">
+<h2>Almgadmi<span>Supplements</span></h2>
+</div>
+<ul class="nav-links">
+<li><a href="index.html#hero">Home</a></li>
+<li><a href="index.html#products">Products</a></li>
+<li><a href="index.html#about">About</a></li>
+<li><a href="contact.html">Contact</a></li>
+</ul>
+</nav>
+</header>
+
+<section class="contact-page">
+<div class="section-title">
+<span>GET IN TOUCH</span>
+<h2>Contact & Orders</h2>
+<p>You can see your messages and ordered products below.</p>
+</div>
+
+<div class="contact-container">
+
+<form class="contact-form" id="contactForm">
+<input type="text" id="name" placeholder="Your Name" required>
+<input type="email" id="email" placeholder="Your Email" required>
+<input type="text" id="subject" placeholder="Subject">
+<textarea rows="6" id="message" placeholder="Your Message"></textarea>
+<button type="submit">Send Message</button>
+</form>
+
+<!-- قسم موحد للرسائل والطلبات -->
+<div id="saved-data" style="padding:2rem; margin-top:2rem;">
+
+<h2>Saved Messages & Products</h2>
+
+<!-- جدول الرسائل -->
+<table id="contact-table" border="1" style="width:100%; border-collapse:collapse; text-align:center; margin-bottom:2rem;">
+<thead>
+<tr>
+<th>Name</th>
+<th>Email</th>
+<th>Subject</th>
+<th>Message</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+<!-- جدول المنتجات -->
+<table id="product-table" border="1" style="width:100%; border-collapse:collapse; text-align:center;">
+<thead>
+<tr>
+<th>Product</th>
+<th>Price</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+</div>
+</div>
+</section>
+
+<footer class="footer">
+<p>© 2026 Almgadmi Supplements. All Rights Reserved.</p>
+</footer>
+
+<script>
+// ======== Local Storage ========
+
+// الرسائل
+const contactForm = document.getElementById('contactForm');
+let contacts = JSON.parse(localStorage.getItem('contacts')) || [];
+function renderContacts(){
+  const tbody = document.querySelector('#contact-table tbody');
+  tbody.innerHTML = '';
+  contacts.forEach((c,index)=>{
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${c.name}</td>
+      <td>${c.email}</td>
+      <td>${c.subject}</td>
+      <td>${c.message}</td>
+      <td>
+        <button onclick="editContact(${index})">Edit</button>
+        <button onclick="deleteContact(${index})">Delete</button>
+      </td>
+    `;
+    tbody.appendChild(row);
+  });
+}
+contactForm.addEventListener('submit',(e)=>{
+  e.preventDefault();
+  const name = document.getElementById('name').value;
+  const email = document.getElementById('email').value;
+  const subject = document.getElementById('subject').value;
+  const message = document.getElementById('message').value;
+  contacts.push({name,email,subject,message});
+  localStorage.setItem('contacts',JSON.stringify(contacts));
+  renderContacts();
+  contactForm.reset();
+});
+function editContact(index){
+  const c = contacts[index];
+  const newName = prompt("Name:",c.name);
+  const newEmail = prompt("Email:",c.email);
+  const newSubject = prompt("Subject:",c.subject);
+  const newMessage = prompt("Message:",c.message);
+  if(newName && newEmail && newMessage){
+    contacts[index] = {name:newName,email:newEmail,subject:newSubject,message:newMessage};
+    localStorage.setItem('contacts',JSON.stringify(contacts));
+    renderContacts();
+  }
+}
+function deleteContact(index){
+  if(confirm("Delete this message?")){
+    contacts.splice(index,1);
+    localStorage.setItem('contacts',JSON.stringify(contacts));
+    renderContacts();
+  }
+}
+
+// المنتجات
+let productData = JSON.parse(localStorage.getItem('productData')) || [];
+function renderProducts() {
+  const tbody = document.querySelector('#product-table tbody');
+  tbody.innerHTML = '';
+  productData.forEach((item,index)=>{
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${item.name}</td>
+      <td>${item.price}</td>
+      <td>
+        <button onclick="editProduct(${index})">Edit</button>
+        <button onclick="deleteProduct(${index})">Delete</button>
+      </td>
+    `;
+    tbody.appendChild(row);
+  });
+}
+window.editProduct = function(index){
+  const newName = prompt("Product Name:", productData[index].name);
+  const newPrice = prompt("Price:", productData[index].price);
+  if(newName && newPrice){
+    productData[index].name = newName;
+    productData[index].price = newPrice;
+    localStorage.setItem('productData',JSON.stringify(productData));
+    renderProducts();
+  }
+}
+window.deleteProduct = function(index){
+  if(confirm("Delete this product?")){
+    productData.splice(index,1);
+    localStorage.setItem('productData',JSON.stringify(productData));
+    renderProducts();
+  }
+}
+
+// عرض كل البيانات عند تحميل الصفحة
+renderContacts();
+renderProducts();
+</script>
+
+</body>
+</html>
